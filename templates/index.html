@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  body {
+    background: linear-gradient(135deg, #FAEBD7, #F5DEB3, #D2B48C, #A67B5B);
+  }
+
+  @media (max-width: 768px) {
+    /* Stack columns */
+    .w3-third, .w3-twothird {
+      width: 100% !important;
+      margin-bottom: 20px;
+    }
+
+    /* Combine name and course-level on small screens */
+    .desktop-only { display: none !important; }
+    .mobile-only { display: table-cell !important; }
+  }
+
+  @media (min-width: 769px) {
+    .mobile-only { display: none !important; }
+  }
+</style>
+
+<div class="w3-row-padding"
+     style="background: linear-gradient(135deg, #FAEBD7, #F5DEB3, #D2B48C, #A67B5B); padding:20px; border-radius:10px;">
+
+  <!-- Left Form -->
+  <div class="w3-third w3-container">
+    <div class="w3-card-4 w3-container w3-padding">
+      <fieldset>
+        <legend><b>STUDENT INFORMATION</b></legend>
+        <form method="post" action="/" enctype="multipart/form-data" onsubmit="return validateForm()">
+          <center>
+            <img id="preview"
+              src="{% if student and student['image'] %}{{ url_for('static', filename='uploads/' + student['image']) }}{% else %}{{ url_for('static', filename='images/account.png') }}{% endif %}"
+              style="width:100px; height:100px; border-radius:50%; object-fit:cover;">
+            <input type="file" id="imgInput" name="imgInput" accept="image/*" style="display:none;">
+            <br>
+            <button type="button" onclick="document.getElementById('imgInput').click();" 
+                    class="w3-button w3-small w3-border w3-round">Upload Image</button>
+          </center>
+
+          <p><label><b>IDNO</b></label>
+            <input type="number" name="idno" id="idno" class="w3-input w3-border" style="background-color:#FAEBD7;"
+                   value="{{ student['idno'] if student else '' }}" {% if student %}readonly{% endif %}>
+          </p>
+          <p><label><b>LASTNAME</b></label>
+            <input type="text" name="lastname" id="lastname" class="w3-input w3-border" style="background-color:#FAEBD7;"
+                   value="{{ student['lastname'] if student else '' }}">
+          </p>
+          <p><label><b>FIRSTNAME</b></label>
+            <input type="text" name="firstname" id="firstname" class="w3-input w3-border" style="background-color:#FAEBD7;"
+                   value="{{ student['firstname'] if student else '' }}">
+          </p>
+          <p><label><b>COURSE</b></label>
+            <select name="course" id="course" class="w3-input w3-border" style="background-color:#FAEBD7;">              
+              <option value="BSIT" {% if student and student['course']=='BSIT' %}selected{% endif %}>INFORMATION TECHNOLOGY</option>
+              <option value="BSCS" {% if student and student['course']=='BSCS' %}selected{% endif %}>COMPUTER SCIENCE</option>
+              <option value="BSCPE" {% if student and student['course']=='BSCPE' %}selected{% endif %}>COMPUTER ENGINEERING</option>
+              <option value="BSHM" {% if student and student['course']=='BSHM' %}selected{% endif %}>HOSPITALITY MANAGEMENT</option>
+              <option value="BSCJ" {% if student and student['course']=='BSCJ' %}selected{% endif %}>CRIMINAL JUSTICE</option>
+            </select>
+          </p>
+          <p><label><b>LEVEL</b></label>
+            <select name="level" id="level" class="w3-input w3-border" style="background-color:#FAEBD7;">              
+              <option value="1" {% if student and student['level']=='1' %}selected{% endif %}>FIRST YEAR</option>
+              <option value="2" {% if student and student['level']=='2' %}selected{% endif %}>SECOND YEAR</option>
+              <option value="3" {% if student and student['level']=='3' %}selected{% endif %}>THIRD YEAR</option>
+              <option value="4" {% if student and student['level']=='4' %}selected{% endif %}>FOURTH YEAR</option>
+            </select>
+          </p>
+          <p class="w3-right">
+            <input type="submit" value="{% if student %}UPDATE{% else %}SAVE{% endif %}" class="w3-button"
+                   style="background-color:#D2B48C; color:#000;">
+            <a href="/" class="w3-button" style="background-color:#A67B5B; color:#fff;">CANCEL</a>
+          </p>
+        </form>
+      </fieldset>
+    </div>
+  </div>
+
+  <!-- Right Table -->
+  <div class="w3-twothird w3-container">
+    <div class="w3-responsive">
+      <table class="w3-table-all w3-card-4" style="background-color:#FAEBD7;">
+        <tr style="background-color:#F5DEB3;">
+          <th>IDNO</th>
+          <th class="desktop-only">LASTNAME</th>
+          <th class="desktop-only">FIRSTNAME</th>
+          <th class="desktop-only">COURSE</th>
+          <th class="desktop-only">LEVEL</th>
+          <th class="mobile-only">NAME</th>
+          <th class="mobile-only">COURSE & LEVEL</th>
+          <th>ACTION</th>
+        </tr>
+        {% for student in studentlist %}
+        <tr>
+          <td>{{ student['idno'] }}</td>
+          <td class="desktop-only">{{ student['lastname'] }}</td>
+          <td class="desktop-only">{{ student['firstname'] }}</td>
+          <td class="desktop-only">{{ student['course'] }}</td>
+          <td class="desktop-only">{{ student['level'] }}</td>
+          <td class="mobile-only">{{ student['lastname'] }}, {{ student['firstname'] }}</td>
+          <td class="mobile-only">{{ student['course'] }} - {{ student['level'] }}</td>
+          <td>
+            <a href="/edit/{{ student['idno'] }}" class="w3-button w3-round" style="background-color:#D2B48C; color:#000;">
+              <i class="fa fa-pencil-alt"></i>
+            </a>
+            <button onclick="confirmDelete('{{ student['idno'] }}')" class="w3-button w3-round"
+                    style="background-color:#A67B5B; color:#fff;">
+              <i class="fa fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
